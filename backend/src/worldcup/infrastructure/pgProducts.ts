@@ -1,6 +1,7 @@
 import type { WorldcupProduct } from '../domain/session.js';
 import type pg from 'pg';
 import { getDbPool } from '../../db/pool.js';
+import { withinSalePeriodSql } from '../../db/salePeriod.js';
 
 // Options and session creation use the same eligibility rules.
 export const eligibleProductsQuery = `
@@ -9,6 +10,7 @@ export const eligibleProductsQuery = `
   JOIN brands b ON b.id = p.brand_id
   JOIN categories c ON c.id = p.category_id
   WHERE c.slug = $1 AND p.status = $2 AND b.is_active = TRUE
+    AND ${withinSalePeriodSql('p')}
 `;
 
 export async function listEligibleProducts(db: Pick<pg.Pool, 'query'>): Promise<WorldcupProduct[]> {

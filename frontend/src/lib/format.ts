@@ -33,3 +33,18 @@ export function formatProteinEfficiency(protein?: number, price?: number): strin
   const pricePerGram = Math.round(price! / protein!);
   return `1,000원당 ${eff.toFixed(1)}g (1g당 ${pricePerGram.toLocaleString('ko-KR')}원)`;
 }
+
+/**
+ * 한정 메뉴 판매 종료일(YYYY-MM-DD, 마지막 날 포함) 표시.
+ * 7일 이내면 'D-n'(당일은 '오늘까지'), 그보다 남았으면 '~12/31', 날짜가 없으면 null
+ */
+export function formatSaleEnd(discontinuedAt?: string | null, now: Date = new Date()): string | null {
+  if (!discontinuedAt) return null;
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(now);
+  const daysLeft = Math.round((Date.parse(discontinuedAt) - Date.parse(today)) / 86_400_000);
+  if (Number.isNaN(daysLeft) || daysLeft < 0) return null;
+  if (daysLeft === 0) return '오늘까지';
+  if (daysLeft <= 7) return `D-${daysLeft}`;
+  const [, month, day] = discontinuedAt.split('-').map(Number);
+  return `~${month}/${day}`;
+}

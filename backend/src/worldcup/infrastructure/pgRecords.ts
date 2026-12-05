@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { withinSalePeriodSql } from '../../db/salePeriod.js';
 import type { ProductStat, WorldcupHistory, WorldcupRecords } from '../application/getRecords.js';
 
 // Each response uses a single SQL statement, so counts and rows share a snapshot.
@@ -24,7 +25,7 @@ export class PgWorldcupRecords implements WorldcupRecords {
       ), candidates AS (
         SELECT p.id, p.name, b.name AS brand_name, p.description, p.image_url
         FROM products p JOIN brands b ON b.id = p.brand_id JOIN categories c ON c.id = p.category_id
-        WHERE (c.slug = 'burger' AND p.status = 'ACTIVE' AND b.is_active = TRUE)
+        WHERE (c.slug = 'burger' AND p.status = 'ACTIVE' AND b.is_active = TRUE AND ${withinSalePeriodSql('p')})
           OR EXISTS (SELECT 1 FROM worldcup_entries e JOIN completed s ON s.id = e.session_id WHERE e.product_id = p.id)
       )
       SELECT (SELECT COUNT(*)::int FROM completed) AS total,

@@ -38,6 +38,8 @@ export interface Product {
   imageUrl?: string | null;
   status: 'ACTIVE' | 'DISCONTINUED' | 'UPCOMING' | 'TEMPORARY';
   isLimited: boolean;
+  releasedAt?: string | null; // YYYY-MM-DD (한국 날짜)
+  discontinuedAt?: string | null; // YYYY-MM-DD, 판매 마지막 날 포함
 }
 
 export interface ProductVariant {

@@ -7,6 +7,8 @@ export interface ProductDetail {
   imageUrl: string | null;
   status: string;
   isLimited: boolean;
+  releasedAt: string | null;
+  discontinuedAt: string | null;
   brand: { brandId: string; name: string; slug: string; logoUrl: string | null };
   category: string;
   ingredients: { name: string; slug: string; group: string }[];
