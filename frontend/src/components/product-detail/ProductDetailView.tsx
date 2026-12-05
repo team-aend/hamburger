@@ -5,6 +5,7 @@ import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/components/auth/AuthProvider';
 import SiteHeader from '@/components/SiteHeader';
 import { useProductLikes } from '@/hooks/useProductLikes';
+import { formatSaleEnd } from '@/lib/format';
 import type { ProductDetail } from '@/types/productDetail';
 import type { ProductReview } from '@/types/review';
 import PriceHistoryChart from './PriceHistoryChart';
@@ -22,6 +23,7 @@ const longDate = (iso: string) =>
 export default function ProductDetailView({ product }: { product: ProductDetail }) {
   // 좋아요 API 는 숫자 ID 를 쓴다 (상세 API 는 BIGINT 를 문자열로 보존)
   const likeId = Number(product.productId);
+  const saleEnd = formatSaleEnd(product.discontinuedAt);
   const [variantId, setVariantId] = useState(product.variants[0]?.variantId ?? null);
   const variant = product.variants.find((v) => v.variantId === variantId) ?? product.variants[0];
   const variantHistory = product.priceHistory.filter((row) => row.variantId === variant?.variantId);
@@ -77,7 +79,11 @@ export default function ProductDetailView({ product }: { product: ProductDetail 
             )}
             <div className="pd-badges">
               {product.status !== 'ACTIVE' && <span className="pd-badge muted">판매 종료</span>}
-              {product.isLimited && <span className="pd-badge">한정 메뉴</span>}
+              {product.isLimited && (
+                <span className="pd-badge">
+                  한정 메뉴{saleEnd ? ` · ${saleEnd}` : ''}
+                </span>
+              )}
             </div>
           </div>
 

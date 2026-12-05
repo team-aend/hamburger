@@ -4,6 +4,7 @@ import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
 import BurgerImage from '@/components/product/BurgerImage';
 import SavedSearchesBar, { type SearchFilters } from '@/components/recommend/SavedSearchesBar';
+import { formatSaleEnd } from '@/lib/format';
 import './recommend.css';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
@@ -59,6 +60,8 @@ interface RecommendedBurger {
   tags: Tag[];
   variants: VariantInfo[];
   activeVariant: VariantInfo;
+  isLimited?: boolean;
+  discontinuedAt?: string | null;
 }
 
 interface FilterMetadata {
@@ -920,7 +923,10 @@ export default function RecommendPage() {
                         />
                       </Link>
                       <div className="rc-card-body">
-                        <small className="rc-card-brand">{burger.brand.name}</small>
+                        <small className="rc-card-brand">
+                          {burger.brand.name}
+                          {burger.isLimited && <LimitedBadge discontinuedAt={burger.discontinuedAt} />}
+                        </small>
                         <h3 className="rc-card-name">
                           <Link href={`/products/${burger.id}`}>{burger.name}</Link>
                         </h3>
@@ -1058,7 +1064,10 @@ export default function RecommendPage() {
                 </div>
 
                 <div className="rc-modal-copy">
-                  <small className="rc-card-brand">{randomPicked.brand.name}</small>
+                  <small className="rc-card-brand">
+                    {randomPicked.brand.name}
+                    {randomPicked.isLimited && <LimitedBadge discontinuedAt={randomPicked.discontinuedAt} />}
+                  </small>
                   <h3 className="rc-modal-name">{randomPicked.name}</h3>
                   <p className="rc-card-desc">{randomPicked.description}</p>
                   <p className="rc-modal-price">
@@ -1196,4 +1205,10 @@ function FilterSection({
       {isOpen && <div className="rc-section-body">{children}</div>}
     </div>
   );
+}
+
+/** 한정 메뉴 배지 (판매 종료일이 있으면 'D-n' 또는 '~12/31'을 함께 표시) */
+function LimitedBadge({ discontinuedAt }: { discontinuedAt?: string | null }) {
+  const saleEnd = formatSaleEnd(discontinuedAt);
+  return <span className="rc-limited-badge">한정{saleEnd ? ` · ${saleEnd}` : ''}</span>;
 }

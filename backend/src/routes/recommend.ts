@@ -3,6 +3,7 @@ import {
   getCachedDataset,
   type CachedDataset,
 } from '../db/datasetCache.js';
+import { isWithinSalePeriod, koreaToday } from '../db/salePeriod.js';
 
 const router = Router();
 
@@ -91,7 +92,11 @@ async function getFilteredProducts(query: Request['query']) {
   const sortBy =
     typeof sortByParam === 'string' ? sortByParam : 'calories_asc';
 
-  const enrichedProducts = dataset.baseEnrichedProducts.map((product) => {
+  // 캐시는 10분 동안 유지되므로 판매 기간은 조회할 때마다 오늘 날짜로 다시 판정한다.
+  const today = koreaToday();
+  const enrichedProducts = dataset.baseEnrichedProducts
+    .filter((product) => isWithinSalePeriod(product, today))
+    .map((product) => {
     const activeVariant =
       product.variants.find((v) => v.variantType === targetVariantType) ||
       product.variants.find((v) => v.isDefault) ||

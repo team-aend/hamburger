@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { withinSalePeriodSql } from '../../db/salePeriod.js';
 import {
   ProductsStorageUnavailable,
   type ProductDetail,
@@ -29,6 +30,8 @@ export class PgProductDetail implements ProductDetailRepository {
     try {
       const productRes = await this.db.query(
         `SELECT p.id::text AS id, p.name, p.slug, p.description, p.image_url, p.status, p.is_limited,
+                to_char(p.released_at, 'YYYY-MM-DD') AS released_at,
+                to_char(p.discontinued_at, 'YYYY-MM-DD') AS discontinued_at,
                 b.id::text AS brand_id, b.name AS brand_name, b.slug AS brand_slug, b.logo_url,
                 c.name AS category_name
            FROM products p
@@ -112,6 +115,8 @@ export class PgProductDetail implements ProductDetailRepository {
         imageUrl: product.image_url,
         status: product.status,
         isLimited: Boolean(product.is_limited),
+        releasedAt: product.released_at ?? null,
+        discontinuedAt: product.discontinued_at ?? null,
         brand: { brandId: product.brand_id, name: product.brand_name, slug: product.brand_slug, logoUrl: product.logo_url },
         category: product.category_name,
         ingredients: ingredients.rows.map((r) => ({ name: r.name, slug: r.slug, group: r.ingredient_group })),
@@ -165,7 +170,7 @@ export class PgProductDetail implements ProductDetailRepository {
            FROM products p
            JOIN brands b ON b.id = p.brand_id AND b.is_active
            LEFT JOIN single s ON s.product_id = p.id
-          WHERE p.status = 'ACTIVE'
+          WHERE p.status = 'ACTIVE' AND ${withinSalePeriodSql('p')}
           ORDER BY p.id`,
       );
       return rows.map((r) => ({

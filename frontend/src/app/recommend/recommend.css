@@ -722,6 +722,19 @@ body:has(.recommend-shell) {
   letter-spacing: 0.1em;
 }
 
+.rc-limited-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--red);
+  color: white;
+  font-size: 10px;
+  letter-spacing: 0;
+  vertical-align: 1px;
+}
+
 .rc-card-name {
   margin-top: 4px;
   font-family: 'Black Han Sans', sans-serif;
